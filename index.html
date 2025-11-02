@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>爱心代码-计算机的浪漫</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .window {
+            position: absolute;
+            padding: 5px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            background-color: rgba(255, 255, 255, 0.8);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        .window-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3px;
+        }
+        .window-title {
+            font-weight: bold;
+        }
+        .window-buttons {
+            display: flex;
+        }
+        .btn {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: 3px;
+        }
+        .btn-close {
+            background-color: #ff5f56;
+        }
+        .btn-minimize {
+            background-color: #ffbd2e;
+        }
+        .btn-maximize {
+            background-color: #27c93f;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // 爱心形状的坐标生成（简化版爱心公式）
+        function generateHeartPoints() {
+            const points = [];
+            const size = 150;
+            for (let t = 0; t < Math.PI * 2; t += 0.1) {
+                const x = 16 * Math.sin(t) ** 3;
+                const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+                points.push({
+                    x: x * size / 20 + window.innerWidth / 2,
+                    y: -y * size / 20 + window.innerHeight / 2
+                });
+            }
+            return points;
+        }
+
+        // 生成随机颜色
+        function getRandomColor() {
+            const colors = ['lightgreen', 'lavender', 'coral', 'bisque', 'aquamarine', 'cyan', 'pink', 'lightblue'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        // 生成随机祝福语
+        function getRandomMessage() {
+            const messages = [
+                "别熬夜", "记得吃水果", "好好爱自己", "我想你了", "保持微笑呀", "多喝水利尿", "早点休息", "保持好心情",
+                "天冷了，多穿衣服", "所有烦恼都消失", "每天都要元气满满", "我喜欢你", "好梦成真", "晚安哦", "好好吃饭"
+            ];
+            return messages[Math.floor(Math.random() * messages.length)];
+        }
+
+        // 创建窗口元素
+        function createWindow(x, y, message, color) {
+            const windowEl = document.createElement('div');
+            windowEl.className = 'window';
+            windowEl.style.left = `${x}px`;
+            windowEl.style.top = `${y}px`;
+            windowEl.style.backgroundColor = color;
+            
+            const header = document.createElement('div');
+            header.className = 'window-header';
+            
+            const title = document.createElement('div');
+            title.className = 'window-title';
+            title.textContent = message;
+            
+            const buttons = document.createElement('div');
+            buttons.className = 'window-buttons';
+            
+            const closeBtn = document.createElement('div');
+            closeBtn.className = 'btn btn-close';
+            
+            const minimizeBtn = document.createElement('div');
+            minimizeBtn.className = 'btn btn-minimize';
+            
+            const maximizeBtn = document.createElement('div');
+            maximizeBtn.className = 'btn btn-maximize';
+            
+            buttons.appendChild(closeBtn);
+            buttons.appendChild(minimizeBtn);
+            buttons.appendChild(maximizeBtn);
+            header.appendChild(title);
+            header.appendChild(buttons);
+            windowEl.appendChild(header);
+            
+            document.body.appendChild(windowEl);
+            return windowEl;
+        }
+
+        // 动画逻辑：先组成爱心，再散开
+        function startAnimation() {
+            const heartPoints = generateHeartPoints();
+            const windows = [];
+            let heartPhase = 0;
+            let scatterPhase = 0;
+
+            // 先创建组成爱心的窗口
+            for (let i = 0; i < heartPoints.length; i++) {
+                const color = getRandomColor();
+                const message = getRandomMessage();
+                const win = createWindow(heartPoints[i].x, heartPoints[i].y, message, color);
+                windows.push({
+                    el: win,
+                    targetX: heartPoints[i].x,
+                    targetY: heartPoints[i].y,
+                    startX: heartPoints[i].x,
+                    startY: heartPoints[i].y,
+                    color: color,
+                    message: message
+                });
+            }
+
+            // 再创建一些额外的窗口用于最后散开
+            for (let i = 0; i < 50; i++) {
+                const x = Math.random() * window.innerWidth;
+                const y = Math.random() * window.innerHeight;
+                const color = getRandomColor();
+                const message = getRandomMessage();
+                const win = createWindow(x, y, message, color);
+                windows.push({
+                    el: win,
+                    targetX: x,
+                    targetY: y,
+                    startX: x,
+                    startY: y,
+                    color: color,
+                    message: message
+                });
+            }
+
+            function animate() {
+                if (heartPhase < 1) {
+                    // 爱心成型阶段
+                    heartPhase += 0.01;
+                    windows.forEach(win => {
+                        const x = win.startX + (win.targetX - win.startX) * heartPhase;
+                        const y = win.startY + (win.targetY - win.startY) * heartPhase;
+                        win.el.style.left = `${x}px`;
+                        win.el.style.top = `${y}px`;
+                    });
+                } else if (scatterPhase < 1) {
+                    // 散开阶段
+                    scatterPhase += 0.005;
+                    windows.forEach(win => {
+                        const randomX = Math.random() * window.innerWidth;
+                        const randomY = Math.random() * window.innerHeight;
+                        const x = win.targetX + (randomX - win.targetX) * scatterPhase;
+                        const y = win.targetY + (randomY - win.targetY) * scatterPhase;
+                        win.el.style.left = `${x}px`;
+                        win.el.style.top = `${y}px`;
+                    });
+                }
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        }
+
+        window.onload = startAnimation;
+    </script>
+</body>
+</html>
